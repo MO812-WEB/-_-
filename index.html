@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة القرآن الكريم - بالقرآن نحيا</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#0b0b0b;
+    --card:#151515;
+    --accent:#00ffd0;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma;
+}
+
+body{
+    background:var(--bg);
+    color:#fff;
+}
+
+/* header */
+header{
+    text-align:center;
+    padding:15px;
+    background:#111;
+    color:var(--accent);
+    font-weight:bold;
+}
+
+/* tabs */
+.tabs{
+    display:flex;
+}
+
+.tab{
+    flex:1;
+    text-align:center;
+    padding:12px;
+    background:var(--card);
+    cursor:pointer;
+}
+
+.tab.active{
+    background:#222;
+    color:var(--accent);
+}
+
+/* layout */
+.container{
+    display:flex;
+    height:calc(100vh - 140px);
+}
+
+.sidebar{
+    width:35%;
+    background:var(--card);
+    overflow-y:auto;
+    border-left:2px solid #222;
+}
+
+.sidebar input{
+    width:92%;
+    margin:10px;
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    outline:none;
+}
+
+.item{
+    padding:12px;
+    border-bottom:1px solid #222;
+    cursor:pointer;
+}
+
+.item:hover{
+    background:#222;
+}
+
+.content{
+    width:65%;
+    padding:15px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+}
+
+.title{
+    color:var(--accent);
+    font-size:18px;
+    margin-bottom:10px;
+}
+
+.text{
+    line-height:2.4;
+    font-size:20px;
+    white-space:pre-line;
+    font-family:'Amiri Quran', serif;
+    background:#111;
+    padding:15px;
+    border-radius:10px;
+    flex:1;
+}
+
+/* footer */
+.footer{
+    margin-top:15px;
+    text-align:center;
+    padding:10px;
+    background:#111;
+    color:#aaa;
+    border-radius:8px;
+    font-size:14px;
+}
+
+/* facebook button */
+.fb-btn{
+    position:fixed;
+    bottom:15px;
+    left:15px;
+    width:55px;
+    height:55px;
+    background:#1877f2;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 0 10px rgba(0,0,0,0.5);
+    transition:0.3s;
+    z-index:999;
+}
+
+.fb-btn:hover{
+    transform:scale(1.1);
+}
+
+.fb-btn img{
+    width:30px;
+    height:30px;
+}
+
+/* mobile */
+@media(max-width:900px){
+    .container{
+        flex-direction:column;
+    }
+    .sidebar,.content{
+        width:100%;
+        height:50vh;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>📖 مكتبة القرآن الكريم - بالقرآن نحيا</header>
+
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('quran')">القرآن</div>
+    <div class="tab" onclick="switchTab('hadith')">الأحاديث</div>
+</div>
+
+<div class="container">
+
+    <div class="sidebar">
+        <input id="search" placeholder="بحث...">
+        <div id="list"></div>
+    </div>
+
+    <div class="content">
+        <div class="title" id="title">اختر عنصر</div>
+        <div class="text" id="content"></div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            صنع هذا التطبيق بواسطة الطالب محمد مهدي
+        </div>
+    </div>
+
+</div>
+
+<!-- Facebook Button -->
+<div class="fb-btn" onclick="openFB()">
+    <img src="https://cdn-icons-png.flaticon.com/512/124/124010.png">
+</div>
+
+<script>
+
+let mode="quran";
+let surahs=[];
+
+/* القرآن */
+fetch("https://api.alquran.cloud/v1/surah")
+.then(r=>r.json())
+.then(d=>{
+    surahs=d.data;
+    renderQuran();
+});
+
+function renderQuran(){
+    let box=document.getElementById("list");
+    box.innerHTML="";
+    surahs.forEach(s=>{
+        let div=document.createElement("div");
+        div.className="item";
+        div.innerText=s.number+" - "+s.name;
+        div.onclick=()=>loadSurah(s.number,s.name);
+        box.appendChild(div);
+    });
+}
+
+/* تحميل السورة */
+function loadSurah(num,name){
+    document.getElementById("title").innerText=name;
+
+    fetch(`https://api.alquran.cloud/v1/surah/${num}/ar`)
+    .then(r=>r.json())
+    .then(d=>{
+        let html="";
+        d.data.ayahs.forEach(a=>{
+            html += `${a.text} ﴿${a.numberInSurah}﴾\n\n`;
+        });
+        document.getElementById("content").innerText=html;
+    });
+}
+
+/* الأحاديث */
+let hadiths = [
+{title:"إنما الأعمال بالنيات", text:"إنما الأعمال بالنيات وإنما لكل امرئ ما نوى."}, {title:"الإيمان وأركانه", text:"الإسلام أن تشهد أن لا إله إلا الله وأن محمد رسول الله و إقام الصلاة و إيتاء الزكاة وحج البيت من استطاع إليه سبيلا ."}, {title:"حب الخير للناس", text:"لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه."}, {title:"سلامة المسلم", text:"المسلم من سلم المسلمون من لسانه ويده."}, {title:"قول الخير", text:"من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت."}, {title:"الدين النصيحة", text:"الدين النصيحة."}, {title:"الرفق", text:"إن الله رفيق يحب الرفق في الأمر كله."}, {title:"الإحسان", text:"إن الله كتب الإحسان على كل شيء."}, {title:"ترك ما لا يعنيك", text:"من حسن إسلام المرء تركه ما لا يعنيه."}, {title:"التواضع", text:"من تواضع لله رفعه."}, {title:"صلة الرحم", text:"من أحب أن يبسط له في رزقه فليصل رحمه."}, {title:"الرحمة", text:"الراحمون يرحمهم الرحمن."}, {title:"الصدق", text:"عليكم بالصدق فإن الصدق يهدي إلى البر."}, {title:"الكذب", text:"إياكم والكذب فإنه يهدي إلى الفجور."}, {title:"الصلاة", text:"أحب الأعمال إلى الله الصلاة على وقتها."}, {title:"الحياء", text:"الحياء لا يأتي إلا بخير."}, {title:"الدعاء", text:"الدعاء هو العبادة."}, {title:"الصدقة", text:"الصدقة تطفئ الخطيئة كما يطفئ الماء النار."}, {title:"العمل الصالح", text:"إن الله يحب إذا عمل أحدكم عملًا أن يتقنه."}, {title:"الكلمة الطيبة", text:"الكلمة الطيبة صدقة."}, {title:"التيسير", text:"يسروا ولا تعسروا."}, {title:"الغضب", text:"لا تغضب."}, {title:"طلب العلم", text:"من سلك طريقًا يلتمس فيه علمًا سهل الله له به طريقًا إلى الجنة."}, {title:"الإخلاص", text:"إنما الأعمال بالنيات."}, {title:"الأمانة", text:"أدِّ الأمانة إلى من ائتمنك."}, {title:"بر الوالدين", text:"رضا الرب في رضا الوالدين."}, {title:"حسن الخلق", text:"أكمل المؤمنين إيمانًا أحسنهم خلقًا."}, {title:"حب الله", text:"أحبوا الله لما يغذوكم به من نعمه."}, {title:"الصبر", text:"إنما يوفى الصابرون أجرهم بغير حساب."}, {title:"الشكر", text:"لئن شكرتم لأزيدنكم."}, {title:"الإخاء", text:"المؤمن للمؤمن كالبنيان يشد بعضه بعضًا."}, {title:"ترك الغيبة", text:"لا يغتب بعضكم بعضًا."}, {title:"الستر", text:"من ستر مسلمًا ستره الله."}, {title:"تفريج الكرب", text:"من فرج عن مسلم كربة فرج الله عنه كربة من كرب يوم القيامة."}, {title:"الرحمة بين الناس", text:"لا يرحم الله من لا يرحم الناس."}, {title:"الصدق مع الله", text:"اتق الله حيثما كنت."}, {title:"الإخلاص في العمل", text:"من عمل عملًا ليس عليه أمرنا فهو رد."}, {title:"حب الخير", text:"خير الناس أنفعهم للناس."}, {title:"ذكر الله", text:"لا يزال لسانك رطبًا بذكر الله."}, {title:"الصلاة نور", text:"الصلاة نور."}, {title:"إماطة الأذى", text:"إماطة الأذى عن الطريق صدقة."}, {title:"حسن الجوار", text:"ما زال جبريل يوصيني بالجار حتى ظننت أنه سيورثه ."}, {title:"التوبة", text:"التائب من الذنب كمن لا ذنب له."}, {title:"النية", text:"إنما لكل امرئ ما نوى."}, {title:"العمل الدائم", text:"أحب الأعمال إلى الله أدومها وإن قل."}
+];
+
+function renderHadith(){
+    let box=document.getElementById("list");
+    box.innerHTML="";
+
+    hadiths.forEach((h)=>{
+        let div=document.createElement("div");
+        div.className="item";
+        div.innerText=h.title;
+        div.onclick=()=>{
+            document.getElementById("title").innerText=h.title;
+            document.getElementById("content").innerText=h.text;
+        };
+        box.appendChild(div);
+    });
+}
+
+/* تبديل */
+function switchTab(type){
+    mode=type;
+
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+
+    if(type==="quran"){
+        document.querySelectorAll(".tab")[0].classList.add("active");
+        renderQuran();
+    }else{
+        document.querySelectorAll(".tab")[1].classList.add("active");
+        renderHadith();
+    }
+
+    document.getElementById("title").innerText="اختر عنصر";
+    document.getElementById("content").innerText="";
+}
+
+/* بحث */
+document.getElementById("search").addEventListener("input",(e)=>{
+    let v=e.target.value;
+
+    if(mode==="quran"){
+        let f=surahs.filter(s=>s.name.includes(v));
+        let box=document.getElementById("list");
+        box.innerHTML="";
+        f.forEach(s=>{
+            let div=document.createElement("div");
+            div.className="item";
+            div.innerText=s.number+" - "+s.name;
+            div.onclick=()=>loadSurah(s.number,s.name);
+            box.appendChild(div);
+        });
+    }else{
+        let f=hadiths.filter(h=>h.title.includes(v));
+        let box=document.getElementById("list");
+        box.innerHTML="";
+        f.forEach(h=>{
+            let div=document.createElement("div");
+            div.className="item";
+            div.innerText=h.title;
+            div.onclick=()=>{
+                document.getElementById("title").innerText=h.title;
+                document.getElementById("content").innerText=h.text;
+            };
+            box.appendChild(div);
+        });
+    }
+});
+
+/* فيسبوك */
+function openFB(){
+    window.open("https://www.facebook.com/profile.php?id=61569631051693","_blank");
+}
+
+</script>
+
+</body>
+</html>
